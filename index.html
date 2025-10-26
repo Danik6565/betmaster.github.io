@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BetMaster - Футбольные прогнозы</title>
+<style>
+:root{--green:#008c4a;--red:#d11a2a;--blue:#0047b3}
+body { font-family: Arial, sans-serif; background-color: #f9fbfa; margin: 0; padding: 0; color: #222; }
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 60px;
+  background: #fff;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px; /* расстояние между VIP и входом/регистрацией */
+}
+
+
+.logo { display:flex; align-items:center; font-weight:700; font-size:22px }
+.logo img { width:30px; margin-right:10px }
+nav a, .login-btn, .register-btn { margin-left:10px; text-decoration:none; color:#333; font-weight:500; transition:all .15s }
+nav a:hover, .login-btn:hover, .register-btn:hover { transform: scale(1.06); box-shadow: 0 10px 25px rgba(0,0,0,0.18); }
+.login-btn, .register-btn { padding:8px 16px; border:none; border-radius:6px; cursor:pointer; font-weight:600 }
+.login-btn { background:#000; color:#fff }
+.register-btn { background:var(--green); color:#fff }
+.hero { text-align:center; padding:50px 20px }
+.hero h1 { font-size:36px; margin-bottom:10px }
+.hero p { color:#555; margin-bottom:20px }
+.vip-btn { background:var(--green); color:#fff; border:none; padding:12px 28px; border-radius:8px; cursor:pointer }
+.container { display:flex; gap:24px; width:100%; max-width:1200px; margin: 0 auto; padding: 0 20px 60px; box-sizing:border-box }
+.main { flex:1 }
+.sidebar { width:320px; margin-top: 173px;}
+.section-title { text-align:left; font-size:26px; margin:24px 0 }
+.league-selector { display:flex; justify-content:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:20px }
+.league-btn { background:#e6f0ef; border:2px solid #ccc; padding:8px 16px; border-radius:8px; cursor:pointer; font-weight:600 }
+.league-btn.active { background:var(--green); color:#fff; border-color:var(--green) }
+.league-section { margin-bottom:28px; }
+.cards { display:flex; flex-direction:column; gap:14px; }
+.card { background:#fff; border-radius:12px; border:2px solid #ccc; padding:18px; box-shadow:0 4px 8px rgba(0,0,0,0.05); transition:all .18s; position:relative; overflow:hidden; }
+.card:hover { transform:translateY(-4px); box-shadow:0 12px 28px rgba(0,0,0,0.12) }
+.card p { margin:6px 0 }
+.status { display:inline-block; padding:6px 12px; border-radius:999px; font-size:14px; margin-top:8px; border:2px solid #ccc }
+.status.waiting { background:#e6f0ff; color:var(--blue); border-color:#ccc }
+.status.win { background:#eaffea; color:var(--green); border-color:var(--green) }
+.status.loss { background:#ffeaea; color:var(--red); border-color:var(--red) }
+.card.blurred { filter: blur(6px); opacity:0.5; pointer-events:none; }
+.card.blurred::after { content:"Войдите или зарегистрируйтесь, чтобы посмотреть прогноз"; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); color:#222; font-weight:600; font-size:16px; text-align:center; pointer-events:none; }
+.sidebar .widget { background:#fff; border-radius:12px; padding:16px; border:2px solid #eee; box-shadow:0 6px 18px rgba(0,0,0,0.04); margin-bottom:18px }
+.widget h4 { margin:0 0 8px 0 }
+.modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); align-items:center; justify-content:center; z-index:9999 }
+.modal { background:#fff; width:92%; max-width:560px; border-radius:12px; padding:20px; box-shadow:0 10px 30px rgba(0,0,0,0.2) }
+.modal h3 { margin-top:0 }
+.modal ul { margin:10px 0 16px 20px }
+.modal .actions { text-align:right }
+.btn-close { background:#eee; border:none; padding:8px 12px; border-radius:8px; cursor:pointer }
+/* Тёмная тема */
+body.dark {
+    background-color: #121212;
+    color: #e0e0e0;
+}
+
+body.dark header {
+    background: #1e1e1e;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+
+body.dark .card, body.dark .sidebar .widget, body.dark .modal {
+    background: #1e1e1e;
+    border-color: #333;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+}
+
+body.dark .league-btn {
+    background: #333;
+    border-color: #555;
+    color: #fff;
+}
+
+body.dark .league-btn.active {
+    background: var(--green);
+    color: #fff;
+}
+
+body.dark .vip-btn, body.dark .btn-cta {
+    background: var(--green);
+}
+
+body.dark .status.waiting {
+    background: #2a2a2a;
+    color: var(--blue);
+}
+
+body.dark .status.win {
+    background: #2a2a2a;
+    color: var(--green);
+}
+
+body.dark .status.loss {
+    background: #2a2a2a;
+    color: var(--red);
+}
+
+.hero {
+  text-align: center;  /* центрируем содержимое */
+  padding: 80px 20px;
+}
+
+.hero h1 {
+  font-size: 36px;
+  margin-bottom: 20px;
+}
+
+.hero p {
+  font-size: 18px;
+  color: #555;
+  line-height: 1.5;
+  max-width: 800px;
+  margin: 0 auto; /* центрирование блока текста */
+}
+
+
+.stat {
+  margin-bottom: 12px; /* расстояние между блоками статистики */
+  display: flex;
+  justify-content: space-between;
+  font-size: 16px;
+}
+.btn-cta { background:var(--green); color:#fff; border:none; padding:8px 12px; border-radius:8px; cursor:pointer; margin-left:8px }
+input { font-size:16px; display:block; margin:8px 0; padding:8px; width:100%; box-sizing:border-box; border-radius:6px; border:1px solid #ccc; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    BetMaster
+  </div>
+
+  <div class="header-right">
+    <button class="vip-btn" id="vipBtn">VIP Прогноз</button>
+    <nav id="headerNav"></nav>
+  </div>
+</header>
+
+
+
+<section class="hero" style="display:flex; align-items:center; justify-content:center; padding:60px 20px; background:#f9fbfa;">
+  <div class="hero-text" style="text-align:center; max-width:900px;">
+    <h1 style="font-weight:700; font-size:2.5rem; margin-bottom:20px;">Железобетонные футбольные прогнозы</h1>
+    <p style="font-weight:600; font-size:1.2rem; line-height:1.6;">Мы на рынке с 2024 года. Наши прогнозы помогают игрокам выигрывать и получать стабильный доход на ставках. Тщательный анализ, опытные эксперты и актуальная статистика — всё для вашего успеха!</p>
+  </div>
+</section>
+
+
+
+
+<div class="container">
+<main class="main">
+<h2 class="section-title">Бесплатные Прогнозы</h2>
+<div class="league-selector" id="leagueSelector">
+<button class="league-btn active" data-target="apl">АПЛ</button>
+<button class="league-btn" data-target="laliga">Ла Лига</button>
+<button class="league-btn" data-target="seriea">Серия A</button>
+<button class="league-btn" data-target="bundesliga">Бундеслига</button>
+<button class="league-btn" data-target="ligue1">Лига 1</button>
+</div>
+<section class="league-section" id="apl"><h3>АПЛ</h3><div class="cards" id="aplCards"></div></section>
+<section class="league-section" id="laliga" style="display:none"><h3>Ла Лига</h3><div class="cards" id="laligaCards"></div></section>
+<section class="league-section" id="seriea" style="display:none"><h3>Серия A</h3><div class="cards" id="serieaCards"></div></section>
+<section class="league-section" id="bundesliga" style="display:none"><h3>Бундеслига</h3><div class="cards" id="bundesligaCards"></div></section>
+<section class="league-section" id="ligue1" style="display:none"><h3>Лига 1</h3><div class="cards" id="ligue1Cards"></div></section>
+</main>
+
+<aside class="sidebar">
+<div class="widget">
+<h4>Аналитика на сегодня</h4>
+<div class="stat"><span>Матчей</span><strong id="stat-matches">25</strong></div>
+<div class="stat"><span>Успешных матчей</span><strong id="stat-success">24</strong></div>
+<div class="stat"><span>Провальных матчей</span><strong id="stat-fail">1</strong></div>
+</div>
+<div class="widget">
+<h4>Топ прогнозы</h4>
+<ul class="text-left">
+  <li><strong>Реал М — Барселона — Победа Реал</strong></li>
+  <li><strong>Ман Сити — Ливерпуль — ОЗ</strong></li>
+  <li><strong>Бавария — Боррусия Дортмунд — ТБ 3.5</strong></li>
+</ul>
+</div>
+<div class="widget">
+<h4>Как заказать VIP</h4>
+<p>Напишите админу в Telegram и получите персональный экспресс.</p>
+<a class="btn-cta" href="https://t.me/Robbyerwin" target="_blank">Написать в Telegram</a>
+</div>
+</aside>
+</div>
+
+<!-- VIP -->
+<div class="modal-overlay" id="vipModal">
+<div class="modal">
+<h3>VIP Экспресс — индивидуальная ставка для пользователя</h3>
+<p>VIP Экспресс — это индивидуальная ставка, подготовленная специально для вас. Мы вкладываем в неё глубокий анализ: форма команд, травмы, мотивация и статистика — всё для максимальной надёжности.</p>
+<p><strong>Почему стоит выбрать VIP Экспресс?</strong></p>
+<ul>
+<li><strong>Надёжность</strong> — каждая ставка анализируется нашими экспертами для лучшего исхода.</li>
+<li><strong>Большой коэффициент</strong> — наша основная цель это заработать, мы выбираем только лучшие коэффициенты.</li>
+<li><strong>Индивидуальный подход</strong> — ставка определяется под ваш банк и предпочтения.</li>
+</ul>
+<p>Чтобы получить VIP Экспресс — напишите нашему админу в Telegram: <strong><a href="https://t.me/Robbyerwin" target="_blank">@Robbyerwin</a></strong></p>
+<div class="actions">
+<button class="btn-close" id="closeVip">Закрыть</button>
+</div>
+</div>
+</div>
+
+<!-- Login Modal -->
+<div class="modal-overlay" id="loginModal">
+<div class="modal">
+<h3>Вход</h3>
+<input type="text" id="loginUser" placeholder="Введите логин">
+<input type="password" id="loginPass" placeholder="Введите пароль">
+<div class="actions">
+<button class="btn-close" id="closeLogin">Закрыть</button>
+<button class="btn-cta" id="submitLogin">Войти</button>
+</div>
+</div>
+</div>
+
+<!-- Register Modal -->
+<div class="modal-overlay" id="registerModal">
+<div class="modal">
+<h3>Регистрация</h3>
+<input type="text" id="registerUser" placeholder="Придумайте логин">
+<input type="password" id="registerPass" placeholder="Придумайте пароль (мин 8 символов, цифры)">
+<div class="actions">
+<button class="btn-close" id="closeRegister">Закрыть</button>
+<button class="btn-cta" id="submitRegister">Зарегистрироваться</button>
+</div>
+</div>
+</div>
+
+<script>
+let usersDB = JSON.parse(localStorage.getItem('usersDB')) || {};
+let currentUser = localStorage.getItem('currentUser') || null;
+
+const vipBtn = document.getElementById('vipBtn');
+const vipModal = document.getElementById('vipModal');
+const closeVip = document.getElementById('closeVip');
+vipBtn.addEventListener('click',()=>{ vipModal.style.display='flex'; document.body.style.overflow='hidden'; });
+closeVip.addEventListener('click',()=>{ vipModal.style.display='none'; document.body.style.overflow=''; });
+vipModal.addEventListener('click',e=>{ if(e.target===vipModal){ vipModal.style.display='none'; document.body.style.overflow=''; }});
+
+function renderUser(){
+    const headerNav = document.getElementById('headerNav');
+    headerNav.innerHTML = currentUser?
+    `<span>Привет, ${currentUser}</span> <button class="login-btn" id="logoutBtn">Выйти</button>`:
+    `<button class="login-btn" id="loginBtn">Войти</button> <button class="register-btn" id="registerBtn">Регистрация</button>`;
+    
+    const loginBtn = document.getElementById('loginBtn');
+    if(loginBtn) loginBtn.addEventListener('click',()=>{ loginModal.style.display='flex'; document.body.style.overflow='hidden'; });
+    const registerBtn = document.getElementById('registerBtn');
+    if(registerBtn) registerBtn.addEventListener('click',()=>{ registerModal.style.display='flex'; document.body.style.overflow='hidden'; });
+    
+    const logoutBtn = document.getElementById('logoutBtn');
+    if(logoutBtn) logoutBtn.addEventListener('click',()=>{
+        currentUser = null;
+        localStorage.removeItem('currentUser');
+        renderUser();
+        renderCards();
+    });
+}
+
+// --- Registration ---
+document.getElementById('submitRegister').addEventListener('click', ()=>{
+    const login = document.getElementById('registerUser').value.trim();
+    const pass = document.getElementById('registerPass').value.trim();
+    if(!login || !pass){ alert('Заполните все поля'); return; }
+    if(pass.length < 8 || !/\d/.test(pass)){ alert('Пароль должен быть минимум 8 символов и содержать цифру'); return; }
+    if(usersDB[login]){ alert('Такой логин уже существует'); return; }
+    usersDB[login] = pass;
+    localStorage.setItem('usersDB', JSON.stringify(usersDB));
+    currentUser = login;
+    localStorage.setItem('currentUser', currentUser);
+    alert('Регистрация успешна!');
+    registerModal.style.display='none';
+    document.body.style.overflow='';
+    renderUser();
+    renderCards();
+});
+
+// --- Login ---
+document.getElementById('submitLogin').addEventListener('click', ()=>{
+    const login = document.getElementById('loginUser').value.trim();
+    const pass = document.getElementById('loginPass').value.trim();
+    if(!login || !pass){ alert('Заполните все поля'); return; }
+    if(!usersDB[login]){ alert('Аккаунт не существует'); return; }
+    if(usersDB[login] !== pass){ alert('Неверный пароль'); return; }
+    currentUser = login;
+    localStorage.setItem('currentUser', currentUser);
+    alert('Вы успешно вошли!');
+    loginModal.style.display='none';
+    document.body.style.overflow='';
+    renderUser();
+    renderCards();
+});
+
+// --- Close Modals ---
+document.getElementById('closeLogin').addEventListener('click',()=>{ loginModal.style.display='none'; document.body.style.overflow=''; });
+document.getElementById('closeRegister').addEventListener('click',()=>{ registerModal.style.display='none'; document.body.style.overflow=''; });
+loginModal.addEventListener('click',e=>{ if(e.target===loginModal){ loginModal.style.display='none'; document.body.style.overflow=''; }});
+registerModal.addEventListener('click',e=>{ if(e.target===registerModal){ registerModal.style.display='none'; document.body.style.overflow=''; }});
+
+// --- League buttons ---
+const leagueBtns = document.querySelectorAll('.league-btn');
+const leagueSections = document.querySelectorAll('.league-section');
+leagueBtns.forEach(btn=>{
+    btn.addEventListener('click',()=>{
+        leagueBtns.forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        leagueSections.forEach(sec=>sec.style.display='none');
+        document.getElementById(btn.dataset.target).style.display='block';
+    });
+});
+
+// --- Matches Data ---
+const leaguesData={
+apl:[
+{teams:'Манчестер Сити vs Ливерпуль',tip:'Победа Манчестер Сити',odds:'1.75',date:'27 октября в 11:08',status:'loss'},
+{teams:'Арсенал vs Челси',tip:'Победа',odds:'1.92',date:'27 октября в 18:30',status:'waiting'},
+{teams:'Тоттенхэм vs Ньюкасл',tip:'ОЗ',odds:'1.85',date:'28 октября в 20:00',status:'waiting'},
+{teams:'Астон Вилла vs Брайтон',tip:'ОЗ',odds:'1.70',date:'28 октября в 22:00',status:'waiting'},
+{teams:'Манчестер Юнайтед vs Вест Хэм',tip:'Победа',odds:'1.88',date:'29 октября в 19:00',status:'waiting'}
+],
+laliga:[
+{teams:'Реал Мадрид vs Барселона',tip:'Победа Реал Мадрида',odds:'2.1',date:'28 октября в 21:00',status:'win'},
+{teams:'Атлетико vs Валенсия',tip:'ОЗ',odds:'1.95',date:'28 октября в 22:00',status:'waiting'},
+{teams:'Севилья vs Бетис',tip:'ОЗ',odds:'1.88',date:'29 октября в 18:00',status:'waiting'},
+{teams:'Вильярреал vs Осасуна',tip:'Победа',odds:'1.80',date:'29 октября в 20:00',status:'waiting'},
+{teams:'Райо vs Эспаньол',tip:'ОЗ',odds:'1.82',date:'30 октября в 19:00',status:'waiting'}
+],
+seriea:[
+{teams:'Интер vs Ювентус',tip:'ОЗ',odds:'1.95',date:'29 октября в 22:00',status:'waiting'},
+{teams:'Милан vs Наполи',tip:'ОЗ',odds:'1.88',date:'30 октября в 21:00',status:'waiting'},
+{teams:'Лацио vs Рома',tip:'Победа',odds:'1.80',date:'30 октября в 20:00',status:'waiting'},
+{teams:'Аталанта vs Фиорентина',tip:'ОЗ',odds:'1.85',date:'31 октября в 19:00',status:'waiting'},
+{teams:'Сампдория vs Удинезе',tip:'Победа',odds:'1.82',date:'31 октября в 21:00',status:'waiting'}
+],
+bundesliga:[
+{teams:'Бавария vs Боруссия Д',tip:'Победа',odds:'1.90',date:'28 октября в 19:00',status:'loss'},
+{teams:'Айнтрахт vs Байер',tip:'Победа',odds:'1.90',date:'28 октября в 19:00',status:'waiting'},
+{teams:'Фрайбург vs Кельн',tip:'Победа',odds:'1.90',date:'28 октября в 19:00',status:'waiting'}
+],
+ligue1:[
+{teams:'ПСЖ vs Марсель',tip:'Победа',odds:'1.95',date:'28 октября в 20:00',status:'waiting'}
+]
+};
+
+// --- Render Matches ---
+function renderCards(){
+for(const league in leaguesData){
+const container=document.getElementById(league+'Cards');
+container.innerHTML='';
+leaguesData[league].forEach(match=>{
+const div=document.createElement('div');
+div.className='card';
+if(!currentUser) div.classList.add('blurred');
+div.innerHTML=`
+<p><strong>Матч:</strong> ${match.teams}</p>
+<p><strong>Прогноз:</strong> ${match.tip}</p>
+<p><strong>Коэффициент:</strong> ${match.odds}</p>
+<p><strong>Дата:</strong> ${match.date}</p>
+<span class="status ${match.status}">${match.status==='waiting'?'Ожидание':match.status==='win'?'Победа':'Поражение'}</span>
+`;
+container.appendChild(div);
+});
+}
+}
+
+// --- Init ---
+renderUser();
+renderCards();
+
+<!-- Динамическая статистика встроена в конец твоего <script> -->
+// --- Динамическая статистика ---
+function animateStat(id, target) {
+    const el = document.getElementById(id);
+    let current = 0;
+    const step = Math.ceil(target / 50); // 50 шагов анимации
+    const interval = setInterval(() => {
+        current += step;
+        if (current >= target) {
+            current = target;
+            clearInterval(interval);
+        }
+        el.textContent = current;
+    }, 20); // каждые 20ms
+}
+
+function updateStats() {
+    let total = 0, wins = 0, fails = 0;
+    for (const league in leaguesData) {
+        leaguesData[league].forEach(m => {
+            total++;
+            if (m.status === 'win') wins++;
+            if (m.status === 'loss') fails++;
+        });
+    }
+    animateStat('stat-matches', total);
+    animateStat('stat-success', wins);
+    animateStat('stat-fail', fails);
+}
+
+// --- Обновляем статистику после рендера карточек ---
+renderCards();
+updateStats();
+
+const themeToggle = document.getElementById('themeToggle');
+
+// Проверка сохранённой темы
+if(localStorage.getItem('theme') === 'dark') {
+    document.body.classList.add('dark');
+    themeToggle.textContent = 'Светлая тема';
+}
+
+themeToggle.addEventListener('click', () => {
+    document.body.classList.toggle('dark');
+    if(document.body.classList.contains('dark')) {
+        themeToggle.textContent = 'Светлая тема';
+        localStorage.setItem('theme', 'dark');
+    } else {
+        themeToggle.textContent = 'Тёмная тема';
+        localStorage.setItem('theme', 'light');
+    }
+});
+
+</script>
+
+</script>
+</body>
+</html>
